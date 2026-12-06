@@ -339,6 +339,17 @@ async function grab(col){
   hs.setAttribute('opacity','1');buzz(20);
   await h.animate([{transform:`translate(${tx}px,${ty+9}px) rotate(0deg)`,opacity:1},{transform:`translate(${tx+28}px,-40px) rotate(8deg)`,opacity:1,offset:.75},{transform:`translate(${tx+40}px,-90px) rotate(12deg)`,opacity:0}],{...o,duration:560,easing:'cubic-bezier(.5,0,.6,1)'}).finished.catch(()=>{});
 }
+function burst(el,n=14,colors=['#d23b68','#ff8a6b','#8b6fd6','#e5b22c','#3f86d4']){
+  if(calm||!el)return;
+  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  for(let i=0;i<n;i++){
+    const h=document.createElement('span');h.className='heart';h.textContent='♥';
+    h.style.left=x+'px';h.style.top=y+'px';h.style.color=colors[i%colors.length];h.style.fontSize=(12+Math.random()*14)+'px';
+    document.body.appendChild(h);
+    const a=Math.random()*Math.PI*2,d=60+Math.random()*90;
+    h.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d-40}px)) scale(1) rotate(${(Math.random()-.5)*60}deg)`,opacity:0}],{duration:900+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>h.remove();
+  }
+}
 const replay=(el,cls)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
 
 /* ---------- Darstellung ---------- */
