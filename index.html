@@ -91,6 +91,13 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .draw{display:flex;align-items:center;gap:10px;margin:0 auto;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:19px;min-height:58px;padding:0 34px;box-shadow:0 12px 26px -10px var(--acc)}
 .draw:hover{box-shadow:0 16px 30px -10px var(--acc)}
 .draw:disabled{opacity:.45;cursor:default;box-shadow:none}
+.draw{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.draw .fill{position:absolute;inset:0;background:rgb(255 255 255/.3);transform-origin:left;transform:scaleX(var(--p,0))}
+.draw .lbl{position:relative}
+.draw.holding{transform:scale(.96);box-shadow:0 6px 14px -8px var(--acc)}
+.bowlbox{cursor:pointer;-webkit-user-select:none;user-select:none}
+.hop{transform-box:fill-box;transform-origin:center;animation:hop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{35%{transform:translateY(-9px) rotate(10deg)}70%{transform:translateY(1px) rotate(-3deg)}}
 #hint{text-align:center;margin:10px 0 0}
 
 /* Karten */
@@ -182,7 +189,7 @@ code.link{display:block;margin-top:10px;padding:10px;border:1px dashed var(--lin
     <div class="bowlbox" id="bowlbox"><svg id="bowl" viewBox="0 0 400 310" role="img" aria-label="Schüssel mit Date-Zetteln"></svg></div>
   </div>
   <div class="chips" id="chips" role="group" aria-label="Was ziehen?"></div>
-  <button class="draw" id="drawBtn">Zettel ziehen</button>
+  <button class="draw" id="drawBtn"><span class="fill"></span><span class="lbl">Gedrückt halten zum Ziehen</span></button>
   <p id="hint" class="mute"></p>
 </section>
 
@@ -310,26 +317,28 @@ function setSoundLabel(){$('soundBtn').textContent=soundOn()?'Ton: an':'Ton: aus
 function applyNight(){const h=new Date().getHours();document.documentElement.toggleAttribute('data-night',h>=19||h<6)}
 applyNight();setInterval(applyNight,5*60*1000);
 /* Hand greift in die Schüssel */
-async function grab(col){
-  const h=$('hand'),hs=$('hslip');if(!h||calm)return;
-  const ps=hs.querySelectorAll('path');ps[0].setAttribute('fill',shade(col,.3));ps[1].setAttribute('fill',col);hs.setAttribute('opacity','0');
-  const tx=165+Math.random()*70,ty=116,o={fill:'forwards'};
-  await h.animate([{transform:`translate(${tx+70}px,-70px) rotate(12deg)`,opacity:0},{transform:`translate(${tx+25}px,10px) rotate(6deg)`,opacity:1,offset:.45},{transform:`translate(${tx}px,${ty}px) rotate(0deg)`,opacity:1}],{...o,duration:620,easing:'cubic-bezier(.3,.7,.4,1)'}).finished.catch(()=>{});
-  rustle(.55,2600,.25);buzz(12);
-  await h.animate([{transform:`translate(${tx}px,${ty}px) rotate(0deg)`,opacity:1},{transform:`translate(${tx-9}px,${ty+7}px) rotate(-5deg)`,opacity:1},{transform:`translate(${tx+8}px,${ty+3}px) rotate(5deg)`,opacity:1},{transform:`translate(${tx}px,${ty+9}px) rotate(0deg)`,opacity:1}],{...o,duration:520,easing:'ease-in-out'}).finished.catch(()=>{});
-  hs.setAttribute('opacity','1');buzz(20);
-  await h.animate([{transform:`translate(${tx}px,${ty+9}px) rotate(0deg)`,opacity:1},{transform:`translate(${tx+28}px,-40px) rotate(8deg)`,opacity:1,offset:.75},{transform:`translate(${tx+40}px,-90px) rotate(12deg)`,opacity:0}],{...o,duration:560,easing:'cubic-bezier(.5,0,.6,1)'}).finished.catch(()=>{});
+let hx=200;
+const HY=116;
+const handAnims=()=>{const h=$('hand');if(h)h.getAnimations().forEach(x=>x.cancel())};
+function handDown(){
+  const h=$('hand');if(!h||calm)return Promise.resolve();
+  handAnims();hx=165+Math.random()*70;$('hslip').setAttribute('opacity','0');
+  return h.animate([{transform:`translate(${hx+70}px,-70px) rotate(12deg)`,opacity:0},{transform:`translate(${hx+25}px,10px) rotate(6deg)`,opacity:1,offset:.45},{transform:`translate(${hx}px,${HY}px) rotate(0deg)`,opacity:1}],{fill:'forwards',duration:620,easing:'cubic-bezier(.3,.7,.4,1)'}).finished.catch(()=>{});
 }
-function burst(el,n=14,colors=['#d23b68','#ff8a6b','#8b6fd6','#e5b22c','#3f86d4']){
-  if(calm||!el)return;
-  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-  for(let i=0;i<n;i++){
-    const h=document.createElement('span');h.className='heart';h.textContent='♥';
-    h.style.left=x+'px';h.style.top=y+'px';h.style.color=colors[i%colors.length];h.style.fontSize=(12+Math.random()*14)+'px';
-    document.body.appendChild(h);
-    const a=Math.random()*Math.PI*2,d=60+Math.random()*90;
-    h.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d-40}px)) scale(1) rotate(${(Math.random()-.5)*60}deg)`,opacity:0}],{duration:900+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>h.remove();
-  }
+function handWiggle(){
+  const h=$('hand');if(!h||calm)return null;
+  return h.animate([{transform:`translate(${hx}px,${HY}px) rotate(0deg)`,opacity:1},{transform:`translate(${hx-9}px,${HY+7}px) rotate(-5deg)`,opacity:1},{transform:`translate(${hx+8}px,${HY+3}px) rotate(5deg)`,opacity:1},{transform:`translate(${hx}px,${HY+9}px) rotate(0deg)`,opacity:1},{transform:`translate(${hx}px,${HY}px) rotate(0deg)`,opacity:1}],{duration:540,iterations:Infinity,easing:'ease-in-out'});
+}
+function handUp(col){
+  const h=$('hand'),hs=$('hslip');if(!h||calm)return Promise.resolve();
+  if(col){const ps=hs.querySelectorAll('path');ps[0].setAttribute('fill',shade(col,.3));ps[1].setAttribute('fill',col);hs.setAttribute('opacity','1')}
+  handAnims();
+  return h.animate([{transform:`translate(${hx}px,${HY+6}px) rotate(0deg)`,opacity:1},{transform:`translate(${hx+28}px,-40px) rotate(8deg)`,opacity:1,offset:.75},{transform:`translate(${hx+40}px,-90px) rotate(12deg)`,opacity:0}],{fill:'forwards',duration:col?560:420,easing:'cubic-bezier(.5,0,.6,1)'}).finished.catch(()=>{});
+}
+/* Zettel in der Schüssel hüpfen lassen */
+function hop(){
+  if(calm)return;
+  document.querySelectorAll('#bowl g[filter="url(#ss)"]').forEach(g=>{g.classList.remove('hop');void g.getBBox;g.style.animationDelay=(Math.random()*.18).toFixed(2)+'s';requestAnimationFrame(()=>g.classList.add('hop'))});
 }
 const replay=(el,cls)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
 
@@ -438,7 +447,7 @@ function renderLists(){
   const pl=notes.filter(n=>n.state==='planned').sort((a,b)=>b.drawnAt-a.drawnAt);
   $('planned').innerHTML=pl.length?pl.map(n=>li(n,`<div class="row"><span class="mute">gezogen am ${fmt(n.drawnAt)} · Idee von ${esc(who(n.by))}</span><span><button class="ghost" data-back="${esc(n.id)}">Zurücklegen</button> <button class="btn2" data-done="${esc(n.id)}">Erledigt</button></span></div>`)).join(''):'<li class="empty mute">Noch nichts gezogen. Zieht einen Zettel!</li>';
   const dn=notes.filter(n=>n.state==='done').sort((a,b)=>b.doneAt-a.doneAt);
-  $('done').innerHTML=dn.length?dn.map(n=>li(n,`<div class="mute">erlebt am ${fmt(n.doneAt)}</div><textarea data-memo="${esc(n.id)}" placeholder="Wie war's? Ein Satz zur Erinnerung …">${esc(n.memo||'')}</textarea>`)).join(''):'<li class="empty mute">Hier sammeln sich eure erledigten Dates.</li>';
+  $('done').innerHTML=dn.length?dn.map(n=>li(n,`<div class="row"><span class="mute">erlebt am ${fmt(n.doneAt)}</span><button class="ghost" data-del="${esc(n.id)}">Entfernen</button></div><textarea data-memo="${esc(n.id)}" placeholder="Wie war's? Ein Satz zur Erinnerung …">${esc(n.memo||'')}</textarea>`)).join(''):'<li class="empty mute">Hier sammeln sich eure erledigten Dates.</li>';
   const ST={bowl:'liegt in der Schüssel',planned:'gezogen – steht an',done:'erledigt'};
   const mineAll=notes.filter(n=>n.by===me).sort((a,b)=>b.at-a.at);
   $('mine').innerHTML=mineAll.length?mineAll.map(n=>n.id===editId
@@ -511,21 +520,59 @@ $('addForm').addEventListener('submit',async e=>{
   if(await save(id,{text,cat:addCat,by:me,at:Date.now(),state:'bowl'},true)){setTimeout(()=>{plop();buzz(25)},calm?0:420);toast('Zettel liegt in der Schüssel')}
 });
 
-$('drawBtn').onclick=async()=>{
-  const p=pool();if(!p.length)return;
-  $('drawBtn').disabled=true;
-  const pickN=p[Math.floor(Math.random()*p.length)],c=CAT[pickN.cat]||CATS[0];
-  $('bowlbox').scrollIntoView({behavior:'smooth',block:'center'});
-  if(!calm){await sleep(250);await grab(c.h)}
-  current=pickN;
+function showPaper(n){
+  current=n;const c=CAT[n.cat]||CATS[0];
   $('paper').style.setProperty('--c',c.c);
-  $('pk').textContent=c.n;$('pt').textContent=current.text;
-  $('pm').textContent=`Idee von ${who(current.by)} · eingeworfen am ${fmt(current.at)}`;
+  $('pk').textContent=c.n;$('pt').textContent=n.text;
+  $('pm').textContent=`Idee von ${who(n.by)} · eingeworfen am ${fmt(n.at)}`;
   $('paper').style.animation='none';$('flap').style.animation='none';void $('paper').offsetWidth;$('paper').style.animation='';$('flap').style.animation='';
   $('ov').classList.add('on');$('pYes').focus();
   setTimeout(()=>{rustle(.3,3800,.18);buzz([10,40,10])},480);
   renderChips();
-};
+}
+const HOLD=1300;
+let hold=null,busy=false;
+const setP=v=>$('drawBtn').style.setProperty('--p',v);
+function bowlInView(){const r=$('bowlbox').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('bowlbox').scrollIntoView({behavior:'smooth',block:'center'})}
+async function finishDraw(n){
+  busy=true;const c=CAT[n.cat]||CATS[0];
+  buzz(30);await handUp(c.h);busy=false;setP(0);$('drawBtn').classList.remove('holding');showPaper(n);
+}
+function startHold(e){
+  const btn=$('drawBtn');if(btn.disabled||busy||hold)return;
+  const p=pool();if(!p.length)return;
+  e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}
+  bowlInView();btn.classList.add('holding');
+  const h={t0:performance.now(),n:p[Math.floor(Math.random()*p.length)],wig:null,down:null,lastR:0};hold=h;
+  h.down=handDown().then(()=>{if(hold===h)h.wig=handWiggle()});
+  buzz(10);
+  const tick=now=>{
+    if(hold!==h)return;
+    const k=Math.min(1,(now-h.t0)/HOLD);setP(k.toFixed(3));
+    if(now-h.lastR>330){h.lastR=now;rustle(.32,2400+Math.random()*1200,.2);buzz(8)}
+    if(k>=1){hold=null;if(h.wig)h.wig.cancel();h.down.then(()=>finishDraw(h.n));return}
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function endHold(){
+  const h=hold;if(!h)return;hold=null;
+  const dt=performance.now()-h.t0;
+  if(h.wig)h.wig.cancel();setP(0);$('drawBtn').classList.remove('holding');
+  h.down.then(()=>{if(!hold&&!busy)handUp(null)});
+  if(dt<350)toast('Gedrückt halten, um zu ziehen');
+}
+$('drawBtn').addEventListener('pointerdown',startHold);
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('drawBtn').addEventListener(ev,endHold));
+$('drawBtn').addEventListener('contextmenu',e=>e.preventDefault());
+$('drawBtn').addEventListener('click',async e=>{
+  if(e.detail!==0||busy)return; // nur Tastatur (Enter/Leertaste)
+  const p=pool();if(!p.length)return;
+  const n=p[Math.floor(Math.random()*p.length)];
+  if(calm){showPaper(n);return}
+  busy=true;bowlInView();await handDown();const w=handWiggle();rustle(.5,2600,.22);await sleep(700);if(w)w.cancel();busy=false;finishDraw(n);
+});
+$('bowlbox').addEventListener('click',()=>{if(hold||busy||!inBowl().length)return;hop();rustle(.35,2800,.22);buzz([8,30,8]);replay($('bowlbox'),'bounce')});
 const closeDraw=()=>{$('ov').classList.remove('on');current=null};
 $('pBack').onclick=()=>{closeDraw();replay($('bowlbox'),'bounce');plop();toast('Zurück in die Schüssel')};
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDraw()});
