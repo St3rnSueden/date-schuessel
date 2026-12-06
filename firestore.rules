@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ok(room) {
+      // angemeldet (anonym) + langer, geheimer Schüssel-Code
+      return request.auth != null && room.size() >= 18;
+    }
+    match /rooms/{room}/notes/{id} {
+      allow read, delete: if ok(room);
+      allow create, update: if ok(room)
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 220
+        && request.resource.data.cat in ['fern', 'kurz', 'tag', 'reise']
+        && request.resource.data.by is string
+        && request.resource.data.by.size() <= 24
+        && (!('memo' in request.resource.data) || request.resource.data.memo.size() <= 500);
+    }
+    match /rooms/{room}/settings/{id} {
+      allow read: if ok(room);
+      allow write: if ok(room) && request.resource.data.mode in ['apart', 'together'];
+    }
+  }
+}

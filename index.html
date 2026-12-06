@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsere Date-Schüssel</title>
+<meta name="theme-color" content="#fbe9ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#22111b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Date-Schüssel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbe9ee,#22111b);--card:light-dark(#fff,#331a28);--ink:light-dark(#3b1a2b,#f8e8ef);--mute:light-dark(#86606f,#c49fb0);--line:light-dark(#efd0da,#4a2839);--acc:light-dark(#c2335f,#ff7fa4);--bowl1:light-dark(#d9576f,#b8435d);--bowl2:light-dark(#a8324d,#7d2440);--fern:#8b6fd6;--kurz:#e5b22c;--tag:#ec7a3c;--reise:#3f86d4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2{line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:22px;font-weight:800;margin-bottom:12px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{padding:28px 0 4px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,8vw,44px);font-weight:800}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{background:none;min-height:38px;padding:0 14px;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+#status{min-height:22px;margin:6px 0 0}
+
+.bowlbox{margin:6px auto 0;max-width:520px}
+.bowlbox svg{display:block;width:100%;height:auto;overflow:visible}
+.slip{transform-box:fill-box;transform-origin:center}
+.drop{animation:drop .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes drop{from{transform:translateY(-160px)}to{transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 12px}
+.chip{background:var(--card);border:2px solid var(--line);min-height:40px;padding:0 14px;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block;transform:rotate(-8deg)}
+.chip b{color:var(--mute)}
+.chip[aria-pressed=true]{border-color:var(--ink)}
+.draw{display:block;margin:0 auto;background:var(--acc);color:#fff;font-size:18px;min-height:54px;padding:0 34px;box-shadow:0 6px 18px -6px var(--acc)}
+.draw:disabled{opacity:.45;cursor:default;box-shadow:none}
+#hint{text-align:center;margin:10px 0 0}
+
+.band{padding:36px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:transparent;font-size:16px}
+textarea{min-height:92px;resize:vertical}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.picks label{position:relative}
+.picks input{position:absolute;opacity:0;pointer-events:none}
+.picks span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--c);font-weight:700;font-size:15px;cursor:pointer}
+.picks input:checked+span{background:var(--c);color:#fff}
+.picks input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.btn2{background:var(--ink);color:var(--bg)}
+.ghost{background:transparent;border:1px solid var(--line);min-height:38px;padding:0 14px;font-size:14px}
+
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:14px;padding:12px 14px}
+.item .t{font-family:Caveat,cursive;font-size:24px;line-height:1.15;overflow-wrap:anywhere}
+.item .row{margin-top:6px}
+.item textarea{min-height:56px;margin-top:8px;font-size:15px}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+details{margin-top:28px}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.foot{padding:28px 0 40px;display:flex;flex-wrap:wrap;gap:10px}
+
+.ov{position:fixed;inset:0;background:rgb(20 6 14/.6);display:none;place-items:center;padding:20px;z-index:9}
+.ov.on{display:grid}
+.paper{width:min(420px,100%);background:var(--c);color:#fff;border-radius:6px;padding:26px 22px 20px;box-shadow:0 24px 50px -12px rgb(0 0 0/.5);position:relative;animation:unfold .8s cubic-bezier(.2,1.3,.4,1)}
+.paper::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgb(255 255 255/.35)}
+@keyframes unfold{0%{transform:translateY(120px) scaleY(.15) rotate(-6deg);opacity:0}60%{transform:translateY(-8px) scaleY(1.03) rotate(1deg);opacity:1}100%{transform:none}}
+.paper .k{font-size:13px;font-weight:800;opacity:.85}
+.paper .t{font-family:Caveat,cursive;font-size:clamp(30px,8vw,38px);line-height:1.1;margin:10px 0 14px;overflow-wrap:anywhere}
+.paper .m{font-size:14px;opacity:.85}
+.paper .row{margin-top:18px;position:relative}
+.paper button{background:#fff;color:#3b1a2b}
+.paper .ghost{background:transparent;color:#fff;border-color:rgb(255 255 255/.6)}
+.sheet{width:min(440px,100%);background:var(--card);border-radius:20px;padding:22px}
+.sheet h2{margin-bottom:6px}
+.sheet .row{margin-top:14px}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.sug button{background:transparent;border:1px solid var(--line);min-height:36px;font-size:14px}
+code.link{display:block;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Unsere Date-Schüssel</h1>
+    <div class="seg" role="group" aria-label="Gerade seid ihr">
+      <button id="m-apart" aria-pressed="true">Getrennt</button>
+      <button id="m-together" aria-pressed="false">Zusammen</button>
+    </div>
+  </header>
+  <p id="status" class="mute">Schüssel wird geholt …</p>
+</div>
+
+<section class="wrap" aria-label="Schüssel">
+  <div class="bowlbox"><svg id="bowl" viewBox="0 0 400 270" role="img" aria-label="Schüssel mit Date-Zetteln"></svg></div>
+  <div class="chips" id="chips" role="group" aria-label="Was ziehen?"></div>
+  <button class="draw" id="drawBtn">Zettel ziehen</button>
+  <p id="hint" class="mute"></p>
+</section>
+
+<section class="wrap band" aria-labelledby="h-add">
+  <h2 id="h-add">Zettel einwerfen</h2>
+  <form class="card" id="addForm">
+    <label for="txt" class="mute">Deine Idee – der andere sieht sie erst, wenn sie gezogen wird.</label>
+    <textarea id="txt" maxlength="220" placeholder="z. B. Gleichzeitig dasselbe Rezept kochen und per Video zusammen essen"></textarea>
+    <div class="picks" id="picks"></div>
+    <div class="row"><span class="mute" id="mineCount"></span><button class="btn2" type="submit">Einwerfen</button></div>
+  </form>
+</section>
+
+<section class="wrap band" aria-labelledby="h-plan">
+  <h2 id="h-plan">Steht an</h2>
+  <ul class="list" id="planned"></ul>
+</section>
+<section class="wrap band" aria-labelledby="h-done">
+  <h2 id="h-done">Erinnerungen</h2>
+  <ul class="list" id="done"></ul>
+  <details><summary>Meine Zettel in der Schüssel</summary><ul class="list" id="mine"></ul></details>
+  <div class="foot"><button class="ghost" id="inviteBtn">Partner einladen</button><button class="ghost" id="renameBtn">Meinen Namen ändern</button></div>
+</section>
+
+<!-- gezogener Zettel -->
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="paper" id="paper">
+  <div class="k" id="pk"></div><div class="t" id="pt"></div><div class="m" id="pm"></div>
+  <div class="row"><button class="ghost" id="pBack">Zurück in die Schüssel</button><button id="pYes">Machen wir!</button></div>
+</div></div>
+
+<!-- Einrichtung / Einladen -->
+<div class="ov" id="setup" role="dialog" aria-modal="true" aria-labelledby="sTitle"><div class="sheet">
+  <h2 id="sTitle">Willkommen bei eurer Schüssel</h2>
+  <div id="sName">
+    <label for="nameIn" class="mute">Wie soll dein Partner dich in der App sehen?</label>
+    <input type="text" id="nameIn" maxlength="24" autocomplete="nickname" style="margin-top:8px">
+    <div class="sug" id="sug"></div>
+  </div>
+  <div id="sRoom">
+    <p class="mute" style="margin:16px 0 0">Ihr teilt euch eine Schüssel über einen geheimen Link. Hat dein Partner schon einen geschickt, öffne einfach diesen Link.</p>
+    <input type="text" id="codeIn" placeholder="Link oder Code einfügen (optional)" style="margin-top:10px">
+  </div>
+  <div class="row"><span></span><button class="btn2" id="sGo">Los geht's</button></div>
+</div></div>
+
+<div class="ov" id="invite" role="dialog" aria-modal="true" aria-labelledby="iTitle"><div class="sheet">
+  <h2 id="iTitle">Partner einladen</h2>
+  <p class="mute">Schick diesen Link nur deinem Partner – wer ihn hat, sieht eure Schüssel.</p>
+  <code class="link" id="iLink"></code>
+  <div class="row"><button class="ghost" id="iClose">Schließen</button><button class="btn2" id="iCopy">Link kopieren</button></div>
+</div></div>
+
+<script type="module">
+/* ====== HIER DEINE FIREBASE-KONFIGURATION EINTRAGEN (siehe README) ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAww_CJj6ie8MCm94CX9N7PGRh2gRBJTyk",
+  authDomain: "date-schuessel.firebaseapp.com",
+  projectId: "date-schuessel",
+  storageBucket: "date-schuessel.firebasestorage.app",
+  messagingSenderId: "271474529660",
+  appId: "1:271474529660:web:17e19d2989608a859300f9"
+};
+/* ======================================================================= */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const CATS=[
+ {k:'fern',n:'Fern-Date',c:'var(--fern)',h:'#8b6fd6'},
+ {k:'kurz',n:'Kurzes Date',c:'var(--kurz)',h:'#e5b22c'},
+ {k:'tag',n:'Tagesausflug',c:'var(--tag)',h:'#ec7a3c'},
+ {k:'reise',n:'Reise',c:'var(--reise)',h:'#3f86d4'}];
+const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const fmt=ms=>new Date(ms).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'});
+const hash=s=>{let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charCodeAt(0),16777619);return(h>>>0)/4294967296};
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const status=t=>{$('status').textContent=t};
+const newCode=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const codeFrom=s=>{const m=String(s||'').match(/[a-z0-9]{18,40}/i);return m?m[0].toLowerCase():null};
+
+let fs=null,room=store.get('ds-room'),me=store.get('ds-name'),notes=[],mode='apart',pick='any',lastAdded=null,current=null,addCat='fern';
+
+/* Code aus dem Link übernehmen */
+const hashCode=(location.hash.match(/r=([a-z0-9]+)/i)||[])[1];
+if(hashCode&&codeFrom(hashCode)){room=codeFrom(hashCode);store.set('ds-room',room);history.replaceState(null,'',location.pathname)}
+
+const who=by=>by===me?'dir':(by||'babe');
+const partner=()=>{const o=notes.find(n=>n.by&&n.by!==me);return o?o.by:'babe'};
+const allowed=()=>mode==='apart'?['fern']:['kurz','tag','reise'];
+const inBowl=()=>notes.filter(n=>n.state==='bowl');
+const pool=()=>{const b=inBowl();return pick==='any'?b.filter(n=>allowed().includes(n.cat)):b.filter(n=>n.cat===pick)};
+
+function drawBowl(){
+  const b=inBowl().slice().sort((x,y)=>x.at-y.at).slice(-42);
+  const slips=b.map((n,i)=>{
+    const r1=hash(n.id),r2=hash(n.id+'y'),r3=hash(n.id+'r');
+    const x=78+r1*214,row=Math.floor(i/9),y=104-row*9-r2*14-Math.sin((x-70)/250*Math.PI)*12;
+    const col=(CAT[n.cat]||CATS[0]).h,rot=(r3-.5)*70;
+    return `<g class="slip${n.id===lastAdded?' drop':''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})"><rect x="-19" y="-11" width="38" height="22" rx="3" fill="${col}"/><path d="M-19 0H19" stroke="#000" stroke-opacity=".15"/><rect x="-19" y="-11" width="38" height="11" rx="3" fill="#fff" fill-opacity=".18"/></g>`;
+  }).join('');
+  const empty=b.length?'':`<text x="200" y="98" text-anchor="middle" font-family="Caveat" font-size="22" fill="currentColor" opacity=".55">noch leer – wirf den ersten Zettel ein</text>`;
+  const body='M28 108 Q32 246 200 250 Q368 246 372 108 Q370 140 200 142 Q30 140 28 108Z';
+  $('bowl').innerHTML=`<defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--bowl1)"/><stop offset="1" stop-color="var(--bowl2)"/></linearGradient><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <ellipse cx="200" cy="258" rx="120" ry="10" fill="#000" opacity=".12"/>
+  <ellipse cx="200" cy="108" rx="172" ry="34" fill="var(--bowl2)"/>
+  <ellipse cx="200" cy="112" rx="160" ry="27" fill="#000" opacity=".18"/>
+  ${empty}${slips}
+  <path d="${body}" fill="url(#g)"/><path d="${body}" fill="url(#hl)"/>
+  <path d="M28 108 Q30 140 200 142 Q370 140 372 108" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+  <ellipse cx="200" cy="248" rx="64" ry="7" fill="var(--bowl2)"/>`;
+  lastAdded=null;
+}
+
+function renderChips(){
+  const b=inBowl(),cnt=k=>b.filter(n=>n.cat===k).length;
+  const opts=[{k:'any',n:'Überraschung',c:'var(--acc)',num:b.filter(n=>allowed().includes(n.cat)).length},...CATS.map(c=>({...c,num:cnt(c.k)}))];
+  $('chips').innerHTML=opts.map(o=>`<button class="chip" data-k="${o.k}" aria-pressed="${pick===o.k}" style="--c:${o.c}"><i></i>${esc(o.n)} <b>${o.num}</b></button>`).join('');
+  const p=pool();
+  $('drawBtn').disabled=!p.length;
+  $('hint').textContent=p.length
+    ?(pick==='any'?(mode==='apart'?'Überraschung zieht gerade nur Fern-Dates.':'Überraschung zieht kurze Dates, Ausflüge und Reisen.'):'')
+    :(b.length?'In dieser Auswahl liegt gerade kein Zettel.':'Die Schüssel ist leer.');
+}
+
+const li=(n,extra)=>{const c=CAT[n.cat]||CATS[0];return `<li class="item" style="--c:${c.c}"><div class="mute">${esc(c.n)}</div><div class="t">${esc(n.text)}</div>${extra}</li>`};
+
+function renderLists(){
+  const pl=notes.filter(n=>n.state==='planned').sort((a,b)=>b.drawnAt-a.drawnAt);
+  $('planned').innerHTML=pl.length?pl.map(n=>li(n,`<div class="row"><span class="mute">gezogen am ${fmt(n.drawnAt)} · Idee von ${esc(who(n.by))}</span><span><button class="ghost" data-back="${esc(n.id)}">Zurücklegen</button> <button class="btn2" data-done="${esc(n.id)}">Erledigt</button></span></div>`)).join(''):'<li class="empty mute">Noch nichts gezogen. Zieht einen Zettel!</li>';
+  const dn=notes.filter(n=>n.state==='done').sort((a,b)=>b.doneAt-a.doneAt);
+  $('done').innerHTML=dn.length?dn.map(n=>li(n,`<div class="mute">erlebt am ${fmt(n.doneAt)}</div><textarea data-memo="${esc(n.id)}" placeholder="Wie war's? Ein Satz zur Erinnerung …">${esc(n.memo||'')}</textarea>`)).join(''):'<li class="empty mute">Hier sammeln sich eure erledigten Dates.</li>';
+  const mine=inBowl().filter(n=>n.by===me);
+  $('mine').innerHTML=mine.length?mine.map(n=>li(n,`<div class="row"><span class="mute">eingeworfen am ${fmt(n.at)}</span><button class="ghost" data-del="${esc(n.id)}">Löschen</button></div>`)).join(''):'<li class="empty mute">Du hast gerade keine Zettel in der Schüssel.</li>';
+  $('mineCount').textContent=`Von dir: ${mine.length} · von ${partner()}: ${inBowl().length-mine.length}`;
+}
+
+function render(){
+  $('m-apart').setAttribute('aria-pressed',mode==='apart');
+  $('m-together').setAttribute('aria-pressed',mode==='together');
+  drawBowl();renderChips();renderLists();
+}
+$('picks').innerHTML=CATS.map(c=>`<label style="--c:${c.c}"><input type="radio" name="cat" value="${c.k}"${c.k===addCat?' checked':''}><span>${esc(c.n)}</span></label>`).join('');
+
+/* ---------- Speichern ---------- */
+const noteRef=id=>doc(fs,'rooms',room,'notes',id);
+async function save(id,data,isNew){
+  if(!fs){status('Noch nicht verbunden.');return}
+  try{isNew?await setDoc(noteRef(id),data):await updateDoc(noteRef(id),data)}
+  catch(e){console.error(e);status('Speichern hat nicht geklappt. Bitte nochmal versuchen.')}
+}
+
+/* ---------- Events ---------- */
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;pick=b.dataset.k;renderChips()});
+async function setMode(m){if(m===mode)return;mode=m;pick='any';render();if(fs){try{await setDoc(doc(fs,'rooms',room,'settings','main'),{mode})}catch(e){}}}
+$('m-apart').onclick=()=>setMode('apart');$('m-together').onclick=()=>setMode('together');
+$('picks').addEventListener('change',e=>{addCat=e.target.value});
+
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const text=$('txt').value.trim();if(!text){$('txt').focus();return}
+  const id=newId();lastAdded=id;$('txt').value='';
+  await save(id,{text,cat:addCat,by:me,at:Date.now(),state:'bowl'},true);
+  status('Zettel liegt in der Schüssel.');
+});
+
+$('drawBtn').onclick=()=>{
+  const p=pool();if(!p.length)return;
+  current=p[Math.floor(Math.random()*p.length)];
+  const c=CAT[current.cat]||CATS[0];
+  $('paper').style.setProperty('--c',c.c);
+  $('pk').textContent=c.n;$('pt').textContent=current.text;
+  $('pm').textContent=`Idee von ${who(current.by)} · eingeworfen am ${fmt(current.at)}`;
+  const pp=$('paper');pp.style.animation='none';void pp.offsetWidth;pp.style.animation='';
+  $('ov').classList.add('on');$('pYes').focus();
+};
+const closeDraw=()=>{$('ov').classList.remove('on');current=null};
+$('pBack').onclick=closeDraw;
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDraw()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDraw();$('invite').classList.remove('on')}});
+$('pYes').onclick=async()=>{const n=current;closeDraw();if(n)await save(n.id,{state:'planned',drawnAt:Date.now()})};
+
+document.body.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.done)await save(t.dataset.done,{state:'done',doneAt:Date.now()});
+  else if(t.dataset.back)await save(t.dataset.back,{state:'bowl'});
+  else if(t.dataset.del){
+    if(t.dataset.sure){try{await deleteDoc(noteRef(t.dataset.del))}catch(err){status('Löschen hat nicht geklappt.')}}
+    else{t.dataset.sure='1';t.textContent='Wirklich löschen?'}
+  }
+});
+document.body.addEventListener('focusout',async e=>{
+  const ta=e.target.closest('textarea[data-memo]');if(!ta)return;
+  const n=notes.find(x=>x.id===ta.dataset.memo),v=ta.value.trim();
+  if(n&&(n.memo||'')!==v)await save(n.id,{memo:v});
+});
+
+/* ---------- Einladen & Name ---------- */
+const inviteLink=()=>location.origin+location.pathname+'#r='+room;
+$('inviteBtn').onclick=()=>{$('iLink').textContent=inviteLink();$('iCopy').textContent='Link kopieren';$('invite').classList.add('on')};
+$('iClose').onclick=()=>$('invite').classList.remove('on');
+$('iCopy').onclick=async()=>{
+  const url=inviteLink();
+  try{if(navigator.share){await navigator.share({title:'Unsere Date-Schüssel',url});return}}catch(e){}
+  try{await navigator.clipboard.writeText(url);$('iCopy').textContent='Kopiert!'}catch(e){$('iCopy').textContent='Bitte manuell kopieren'}
+};
+$('renameBtn').onclick=()=>openSetup(true);
+
+$('sug').innerHTML=['Pupsi','Pinpömpel','babe','Daniel'].map(s=>`<button type="button" data-s="${s}">${s}</button>`).join('');
+$('sug').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)$('nameIn').value=b.dataset.s});
+function openSetup(renameOnly){
+  $('sRoom').hidden=renameOnly||!!room;
+  $('sTitle').textContent=renameOnly?'Name ändern':'Willkommen bei eurer Schüssel';
+  $('nameIn').value=me||'';
+  $('setup').classList.add('on');$('nameIn').focus();
+}
+$('sGo').onclick=()=>{
+  const name=$('nameIn').value.trim().slice(0,24);
+  if(!name){$('nameIn').focus();return}
+  const old=me;me=name;store.set('ds-name',me);
+  if(!room){room=codeFrom($('codeIn').value)||newCode();store.set('ds-room',room)}
+  $('setup').classList.remove('on');
+  if(old&&old!==me){ // eigene Zettel auf neuen Namen umschreiben
+    notes.filter(n=>n.by===old).forEach(n=>save(n.id,{by:me}));
+  }
+  if(!fs)connect();else render();
+};
+
+/* ---------- Start ---------- */
+let listening=false;
+function connect(){
+  if(firebaseConfig.apiKey.startsWith('DEIN')){status('Firebase ist noch nicht eingerichtet – siehe README.');return}
+  const app=initializeApp(firebaseConfig);
+  try{fs=initializeFirestore(app,{localCache:persistentLocalCache()})}catch(e){fs=initializeFirestore(app,{})}
+  const auth=getAuth(app);
+  const timer=setTimeout(()=>status('Die Schüssel ist gerade nicht erreichbar – Internet prüfen.'),10000);
+  onAuthStateChanged(auth,u=>{
+    if(!u||listening)return;listening=true;
+    onSnapshot(doc(fs,'rooms',room,'settings','main'),s=>{const m=s.exists()&&s.data().mode;if((m==='apart'||m==='together')&&m!==mode){mode=m;pick='any';render()}},()=>{});
+    onSnapshot(collection(fs,'rooms',room,'notes'),snap=>{
+      notes=snap.docs.map(d=>({id:d.id,...d.data()})).filter(n=>typeof n.text==='string'&&CAT[n.cat]);
+      if(!snap.metadata.fromCache){clearTimeout(timer);status('')}
+      render();
+    },e=>{clearTimeout(timer);console.error(e);status('Die Schüssel konnte nicht geladen werden.')});
+  });
+  signInAnonymously(auth).catch(e=>{clearTimeout(timer);console.error(e);status('Anmeldung fehlgeschlagen – ist „Anonym“ in Firebase aktiviert?')});
+}
+
+render();
+if(!me||!room)openSetup(false);else connect();
+</script>
+</body>
+</html>
