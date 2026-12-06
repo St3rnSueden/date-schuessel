@@ -305,7 +305,16 @@ function toast(msg,undo){
   t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),undo?5000:2400);
 }
 /* Haptik & Sound */
-const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+/* iPhone (iOS 18+): ein unsichtbarer Schalter erzeugt beim Umschalten ein kurzes haptisches Ticken. Inoffizieller Trick. */
+const iosTick=()=>{try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.head.appendChild(l);l.click();l.remove()}catch(e){}};
+const canVibrate=typeof navigator.vibrate==='function';
+const buzz=p=>{
+  if(canVibrate){try{navigator.vibrate(p)}catch(e){}return}
+  const n=Array.isArray(p)?Math.ceil(p.length/2):1;
+  iosTick();for(let k=1;k<n;k++)setTimeout(iosTick,k*90);
+};
+/* jeder Button-Tipp gibt ein leichtes Ticken (direkt im Tipp, dort klappt es auf dem iPhone am zuverlässigsten) */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.chip,.picks label');if(b&&!b.disabled)buzz(8)},true);
 const soundOn=()=>store.get('ds-sound')!=='0';
 let actx=null;
 function ac(){if(!soundOn())return null;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
